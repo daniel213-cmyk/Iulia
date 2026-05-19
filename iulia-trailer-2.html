@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iulia • 27</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Tenor+Sans&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #f5f0e8;
+    --gold: #c9a96e;
+    --gold-light: #e8d5a3;
+    --dark: #0d0b08;
+    --warm-grey: #6b6355;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--dark);
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', serif;
+    cursor: none;
+  }
+
+  #cursor {
+    position: fixed;
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s;
+  }
+
+  /* ── SCENE WRAPPER ── */
+  .scene {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0s;
+  }
+  .scene.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  .grain {
+    position: fixed; inset: 0; z-index: 100;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 150px;
+  }
+
+  /* ══════════════════
+     SCENE 1 — BLACK + tagline
+  ══════════════════ */
+  #s1 { background: #000; }
+
+  .s1-line {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: clamp(10px, 1.4vw, 14px);
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: none;
+  }
+  #s1.active .s1-line {
+    animation: riseIn 1.2s ease forwards;
+  }
+  #s1.active .s1-line:nth-child(2) { animation-delay: 0.5s; }
+  #s1.active .s1-line:nth-child(3) { animation-delay: 1s; }
+
+  .s1-inner { text-align: center; line-height: 2.6; }
+
+  /* ══════════════════
+     SCENE 2 — Full bleed date reveal
+  ══════════════════ */
+  #s2 {
+    background: var(--dark);
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .big-year {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(120px, 28vw, 280px);
+    font-weight: 300;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--gold);
+    line-height: 0.85;
+    opacity: 0;
+    letter-spacing: -0.02em;
+  }
+  #s2.active .big-year {
+    animation: zoomReveal 1.4s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+
+  .sub-year {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: clamp(9px, 1.2vw, 12px);
+    letter-spacing: 0.5em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    opacity: 0;
+    margin-top: 24px;
+  }
+  #s2.active .sub-year {
+    animation: fadeIn 1s ease 0.8s forwards;
+  }
+
+  /* ══════════════════
+     SCENE 3 — Name cinematic
+  ══════════════════ */
+  #s3 {
+    background: var(--cream);
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .name-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .name-main {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(72px, 16vw, 160px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--dark);
+    line-height: 1;
+    clip-path: inset(0 100% 0 0);
+    letter-spacing: -0.01em;
+  }
+  #s3.active .name-main {
+    animation: slideReveal 1.2s cubic-bezier(0.76,0,0.24,1) 0.2s forwards;
+  }
+
+  .name-deco {
+    width: 0;
+    height: 1px;
+    background: var(--warm-grey);
+    margin: 20px 0;
+  }
+  #s3.active .name-deco {
+    animation: lineGrow 1s ease 1s forwards;
+  }
+
+  .name-sub {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: clamp(8px, 1.1vw, 11px);
+    letter-spacing: 0.45em;
+    color: var(--warm-grey);
+    text-transform: uppercase;
+    opacity: 0;
+  }
+  #s3.active .name-sub {
+    animation: fadeIn 1s ease 1.4s forwards;
+  }
+
+  /* floating medical cross — subtle */
+  .cross-bg {
+    position: absolute;
+    font-size: 320px;
+    color: rgba(0,0,0,0.03);
+    right: -60px;
+    top: 50%;
+    transform: translateY(-50%) rotate(15deg);
+    user-select: none;
+    pointer-events: none;
+    font-weight: 100;
+  }
+
+  /* ══════════════════
+     SCENE 4 — Journey card
+  ══════════════════ */
+  #s4 {
+    background: var(--dark);
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .journey-label {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: clamp(8px, 1vw, 10px);
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0;
+  }
+  #s4.active .journey-label {
+    animation: fadeIn 0.8s ease 0.2s forwards;
+  }
+
+  .journey-cities {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 4vw, 48px);
+    margin: 28px 0 20px;
+    opacity: 0;
+  }
+  #s4.active .journey-cities {
+    animation: riseIn 1s ease 0.6s forwards;
+  }
+
+  .city {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 7vw, 72px);
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: 0.02em;
+  }
+
+  .arrow-journey {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--gold);
+  }
+  .arrow-line {
+    width: clamp(40px, 8vw, 100px);
+    height: 1px;
+    background: var(--gold);
+    position: relative;
+  }
+  .arrow-line::after {
+    content: '';
+    position: absolute;
+    right: 0; top: -3px;
+    width: 6px; height: 6px;
+    border-right: 1px solid var(--gold);
+    border-top: 1px solid var(--gold);
+    transform: rotate(45deg);
+  }
+  .arrow-date {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--warm-grey);
+    text-transform: uppercase;
+  }
+
+  .journey-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(14px, 2vw, 18px);
+    font-style: italic;
+    color: var(--warm-grey);
+    opacity: 0;
+    text-align: center;
+    max-width: 400px;
+    line-height: 1.8;
+  }
+  #s4.active .journey-desc {
+    animation: fadeIn 1s ease 1.2s forwards;
+  }
+
+  /* ══════════════════
+     SCENE 5 — Teaser / mystery gift
+  ══════════════════ */
+  #s5 {
+    background: #000;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .teaser-pre {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: clamp(9px, 1.1vw, 11px);
+    letter-spacing: 0.5em;
+    color: var(--warm-grey);
+    text-transform: uppercase;
+    opacity: 0;
+    margin-bottom: 32px;
+  }
+  #s5.active .teaser-pre {
+    animation: fadeIn 0.8s ease 0.3s forwards;
+  }
+
+  .teaser-box {
+    border: 1px solid rgba(201,169,110,0.3);
+    padding: clamp(32px, 5vw, 56px) clamp(40px, 8vw, 100px);
+    text-align: center;
+    position: relative;
+    opacity: 0;
+  }
+  #s5.active .teaser-box {
+    animation: riseIn 1s ease 0.6s forwards;
+  }
+
+  .teaser-box::before, .teaser-box::after {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    border-color: var(--gold);
+    border-style: solid;
+  }
+  .teaser-box::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+  .teaser-box::after  { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+  .teaser-main {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 6vw, 64px);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.1;
+    display: block;
+  }
+
+  .teaser-em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .teaser-hint {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: clamp(8px, 0.9vw, 10px);
+    letter-spacing: 0.4em;
+    color: var(--warm-grey);
+    text-transform: uppercase;
+    margin-top: 24px;
+    display: block;
+    opacity: 0;
+  }
+  #s5.active .teaser-hint {
+    animation: fadeIn 1s ease 1.4s forwards;
+  }
+
+  /* pulsing dot */
+  .pulse-dot {
+    display: inline-block;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+    margin: 0 4px;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  .pulse-dot:nth-child(2) { animation-delay: 0.3s; }
+  .pulse-dot:nth-child(3) { animation-delay: 0.6s; }
+
+  /* ══════════════════
+     SCENE 6 — Final title card
+  ══════════════════ */
+  #s6 {
+    background: var(--dark);
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .final-from {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: clamp(8px, 1vw, 10px);
+    letter-spacing: 0.5em;
+    color: var(--warm-grey);
+    text-transform: uppercase;
+    opacity: 0;
+    margin-bottom: 20px;
+  }
+  #s6.active .final-from { animation: fadeIn 0.8s ease 0.3s forwards; }
+
+  .final-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(56px, 13vw, 128px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream);
+    opacity: 0;
+    line-height: 1;
+  }
+  #s6.active .final-name { animation: zoomReveal 1.2s cubic-bezier(0.16,1,0.3,1) 0.5s forwards; }
+
+  .final-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(14px, 2.2vw, 22px);
+    font-style: italic;
+    color: var(--gold);
+    opacity: 0;
+    margin-top: 16px;
+    text-align: center;
+  }
+  #s6.active .final-tagline { animation: fadeIn 1s ease 1.2s forwards; }
+
+  .final-divider {
+    width: 1px;
+    height: 0;
+    background: var(--gold);
+    margin: 28px auto;
+  }
+  #s6.active .final-divider { animation: divGrow 1s ease 1.6s forwards; }
+
+  .final-footer {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: clamp(8px, 0.9vw, 9px);
+    letter-spacing: 0.55em;
+    color: var(--warm-grey);
+    text-transform: uppercase;
+    opacity: 0;
+    text-align: center;
+  }
+  #s6.active .final-footer { animation: fadeIn 0.8s ease 2.2s forwards; }
+
+  /* replay btn */
+  .replay-btn {
+    margin-top: 36px;
+    padding: 10px 32px;
+    border: 1px solid rgba(201,169,110,0.4);
+    background: transparent;
+    color: var(--gold);
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0;
+    transition: background 0.3s, color 0.3s;
+  }
+  #s6.active .replay-btn { animation: fadeIn 0.8s ease 2.8s forwards; }
+  .replay-btn:hover { background: var(--gold); color: var(--dark); }
+
+  /* ── PROGRESS DOTS ── */
+  #dots {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 200;
+  }
+  .dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: rgba(201,169,110,0.25);
+    transition: background 0.4s, transform 0.4s;
+  }
+  .dot.on { background: var(--gold); transform: scale(1.4); }
+
+  /* ── TRANSITION FLASH ── */
+  #flash {
+    position: fixed; inset: 0; z-index: 50;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ══════════════════
+     KEYFRAMES
+  ══════════════════ */
+  @keyframes fadeIn    { to { opacity: 1; } }
+  @keyframes riseIn    { to { opacity: 1; transform: translateY(0); } }
+  @keyframes zoomReveal { from { opacity:0; transform:scale(0.92); } to { opacity:1; transform:scale(1); } }
+  @keyframes slideReveal { to { clip-path: inset(0 0% 0 0); } }
+  @keyframes lineGrow  { to { width: clamp(60px, 12vw, 140px); } }
+  @keyframes divGrow   { to { height: 48px; } }
+  @keyframes pulse     { 0%,100%{opacity:0.3;transform:scale(1)} 50%{opacity:1;transform:scale(1.4)} }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div class="grain"></div>
+<div id="flash"></div>
+
+<!-- SCENE 1 -->
+<div class="scene" id="s1">
+  <div class="s1-inner">
+    <div class="s1-line">Un moment special</div>
+    <div class="s1-line">se apropie</div>
+    <div class="s1-line">· · ·</div>
+  </div>
+</div>
+
+<!-- SCENE 2 -->
+<div class="scene" id="s2">
+  <div class="big-year">27</div>
+  <div class="sub-year">ani de curaj, de știință, de viață</div>
+</div>
+
+<!-- SCENE 3 -->
+<div class="scene" id="s3">
+  <span class="cross-bg">+</span>
+  <div class="name-wrap">
+    <div class="name-main">Iulia</div>
+    <div class="name-deco"></div>
+    <div class="name-sub">medicină · pasiune · putere</div>
+  </div>
+</div>
+
+<!-- SCENE 4 -->
+<div class="scene" id="s4">
+  <div class="journey-label">Drumul acasă</div>
+  <div class="journey-cities">
+    <div class="city">DE</div>
+    <div class="arrow-journey">
+      <div class="arrow-line"></div>
+      <div class="arrow-date">August 2025</div>
+    </div>
+    <div class="city">MD</div>
+  </div>
+  <div class="journey-desc">
+    Fiecare km dintre Germania și Moldova<br>
+    duce spre ceva ce te așteaptă.
+  </div>
+</div>
+
+<!-- SCENE 5 -->
+<div class="scene" id="s5">
+  <div class="teaser-pre">Ceva te așteaptă</div>
+  <div class="teaser-box">
+    <span class="teaser-main">
+      O îmbrățișare <span class="teaser-em">caldă</span><br>
+      te așteaptă acasă
+    </span>
+    <span class="teaser-hint">
+      <span class="pulse-dot"></span>
+      <span class="pulse-dot"></span>
+      <span class="pulse-dot"></span>
+      august · moldova · home
+    </span>
+  </div>
+</div>
+
+<!-- SCENE 6 -->
+<div class="scene" id="s6">
+  <div class="final-from">Pentru</div>
+  <div class="final-name">Iulia</div>
+  <div class="final-tagline">La mulți ani, cu toată inima ✦</div>
+  <div class="final-divider"></div>
+  <div class="final-footer">Te așteptăm acasă · August 2025</div>
+  <button class="replay-btn" onclick="restart()">↺ &nbsp; Replay</button>
+</div>
+
+<!-- DOTS -->
+<div id="dots">
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+</div>
+
+<script>
+  // Custom cursor
+  const cur = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top  = e.clientY + 'px';
+  });
+
+  // Scene timings (ms): [how long to SHOW each scene]
+  const durations = [3200, 3500, 3800, 4000, 4200, 99999];
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+  const dots   = Array.from(document.querySelectorAll('.dot'));
+  const flash  = document.getElementById('flash');
+
+  let current = -1;
+  let timer;
+
+  function flashTransition(cb) {
+    flash.style.transition = 'opacity 0.15s ease';
+    flash.style.opacity = '0.6';
+    setTimeout(() => {
+      flash.style.opacity = '0';
+      cb();
+    }, 150);
+  }
+
+  function showScene(idx) {
+    if (idx >= scenes.length) return;
+    // hide old
+    scenes.forEach(s => s.classList.remove('active'));
+    dots.forEach(d => d.classList.remove('on'));
+
+    // reset animations by cloning
+    const clone = scenes[idx].cloneNode(true);
+    clone.classList.add('active');
+    scenes[idx].parentNode.replaceChild(clone, scenes[idx]);
+    scenes[idx] = clone;
+
+    // re-attach replay if last scene
+    if (idx === scenes.length - 1) {
+      const btn = clone.querySelector('.replay-btn');
+      if (btn) btn.addEventListener('click', restart);
+    }
+
+    dots[idx].classList.add('on');
+    current = idx;
+
+    clearTimeout(timer);
+    if (idx < scenes.length - 1) {
+      timer = setTimeout(() => {
+        flashTransition(() => showScene(idx + 1));
+      }, durations[idx]);
+    }
+  }
+
+  function restart() {
+    flashTransition(() => showScene(0));
+  }
+
+  // Click / tap to advance
+  document.addEventListener('click', e => {
+    if (e.target.classList.contains('replay-btn')) return;
+    if (current < scenes.length - 1) {
+      clearTimeout(timer);
+      flashTransition(() => showScene(current + 1));
+    }
+  });
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','Space',' '].includes(e.key) || e.code === 'Space') {
+      e.preventDefault();
+      if (current < scenes.length - 1) {
+        clearTimeout(timer);
+        flashTransition(() => showScene(current + 1));
+      }
+    }
+    if (e.key === 'ArrowLeft' && current > 0) {
+      clearTimeout(timer);
+      flashTransition(() => showScene(current - 1));
+    }
+  });
+
+  // Start
+  setTimeout(() => showScene(0), 400);
+</script>
+</body>
+</html>
